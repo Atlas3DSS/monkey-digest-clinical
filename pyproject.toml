@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "monkey-digest-clinical"
+version = "0.1.0"
+description = "Zero-dependency, library-first clinical and workers-compensation seat-wall, slop shape-attack, and tamper-evident audit toolkit."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [{name = "Atlas 3DSS"}]
+
+[project.scripts]
+monkey-digest-clinical = "monkey_digest_clinical.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["monkey_digest_clinical*"]

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monkey Digest Clinical Inspector (Local-Only)</title>
+<style>
+:root {
+  --bg: #FAF8F4;
+  --fg: #1A1D21;
+  --card: #FFFFFF;
+  --border: #C7C2B8;
+  --accent: #163A5F;
+  --muted: #4A4F55;
+  --focus: #D97706;
+  --high-bg: #FBE9E7;
+  --high-fg: #7F1D1D;
+  --med-bg: #FEF3C7;
+  --med-fg: #6B4E00;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #FFFFFF;
+  padding: 0.75rem 1rem;
+  min-height: 44px;
+}
+.skip-link:focus { left: 1rem; top: 1rem; outline: 3px solid var(--focus); z-index: 20; }
+a:focus, button:focus, select:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+header, section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1rem;
+}
+h1 { margin: 0 0 0.4rem; font-size: 1.5rem; color: var(--accent); }
+h2 { margin: 0 0 0.6rem; font-size: 1.15rem; color: var(--accent); }
+.notice {
+  background: #EEF3F8;
+  border-left: 4px solid var(--accent);
+  padding: 0.7rem 0.9rem;
+  font-weight: 600;
+}
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 600; font-size: 0.94rem; }
+select, button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.9rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--fg);
+}
+button.primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); cursor: pointer; font-weight: 600; }
+pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.9rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+}
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.82rem; }
+.badge-high { background: var(--high-bg); color: var(--high-fg); }
+.badge-med { background: var(--med-bg); color: var(--med-fg); }
+.finding { border-top: 1px solid var(--border); padding-top: 0.7rem; margin-top: 0.7rem; }
+.muted { color: var(--muted); font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header>
+  <h1>Monkey Digest Clinical Inspector</h1>
+  <p class="notice" role="note">NOT medical or legal advice; clinician retains 100% clinical authority. Local loopback only; zero cloud egress; certifies_zero_unknowns: false.</p>
+</header>
+<main id="main-content">
+  <section aria-labelledby="h-select">
+    <h2 id="h-select">Inspect Seat-Scoped Synthetic Case</h2>
+    <div class="controls">
+      <label for="case-select">Synthetic Case
+        <select id="case-select"></select>
+      </label>
+      <label for="seat-select">HIPAA Seat Wall
+        <select id="seat-select">
+          <option value="doctor">Doctor (Treating Physician)</option>
+          <option value="nurse">Nurse Case Manager</option>
+          <option value="adjuster">Claims Adjuster</option>
+          <option value="worker">Injured Worker</option>
+          <option value="employer">Employer (RTW Minimum Necessary)</option>
+        </select>
+      </label>
+      <button id="load-btn" class="primary" type="button">Inspect Slice</button>
+    </div>
+  </section>
+  <section aria-labelledby="h-findings">
+    <h2 id="h-findings">Structural Shape Checks (0-NN)</h2>
+    <div id="findings-box" aria-live="polite" class="muted">Select a case and seat to inspect.</div>
+  </section>
+  <section aria-labelledby="h-digest">
+    <h2 id="h-digest">Seat-Scoped Digest (&lt;= 400 Words)</h2>
+    <pre id="digest-box"></pre>
+  </section>
+</main>
+<script>
+function el(tag, cls, txt) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+}
+async function init() {
+  const res = await fetch("/api/cases");
+  const data = await res.json();
+  const sel = document.getElementById("case-select");
+  for (const c of data.cases || []) {
+    const opt = document.createElement("option");
+    opt.value = c.case_id;
+    opt.textContent = c.case_id + " (" + c.claim_number + ")";
+    sel.appendChild(opt);
+  }
+  if (sel.options.length > 0) await inspect();
+}
+async function inspect() {
+  const cid = document.getElementById("case-select").value;
+  const seat = document.getElementById("seat-select").value;
+  const res = await fetch("/api/case/" + encodeURIComponent(cid) + "?seat=" + encodeURIComponent(seat));
+  const data = await res.json();
+  document.getElementById("digest-box").textContent = data.digest_markdown || "";
+  const box = document.getElementById("findings-box");
+  box.textContent = "";
+  const items = data.findings || [];
+  if (items.length === 0) {
+    box.appendChild(el("p", "muted", "Cangjie X abstention: 0 structural shapes fired on this seat slice."));
+    return;
+  }
+  for (const f of items) {
+    const card = el("article", "finding");
+    const head = el("div");
+    head.appendChild(el("span", "badge " + (f.severity === "HIGH" ? "badge-high" : "badge-med"), f.shape_id + " " + f.severity));
+    head.appendChild(el("strong", "", " " + f.title));
+    card.appendChild(head);
+    card.appendChild(el("p", "muted", "Anchor: " + f.anchor));
+    card.appendChild(el("p", "", f.explanation));
+    card.appendChild(el("p", "muted", "Verify: " + f.verification_question));
+    box.appendChild(card);
+  }
+}
+document.getElementById("load-btn").addEventListener("click", inspect);
+init();
+</script>
+</body>
+</html>
