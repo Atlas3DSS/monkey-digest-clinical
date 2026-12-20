@@ -1,0 +1,4 @@
+# monkey-digest-clinical runtime requirements
+# Requires Python >= 3.10 (standard library only; zero third-party runtime dependencies).
+# Build-system dependency (declared in pyproject.toml):
+#   setuptools>=68.0.0,<81.0.0

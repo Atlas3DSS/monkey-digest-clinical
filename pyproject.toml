@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68.0.0,<81.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,9 +10,24 @@ readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [{name = "Atlas 3DSS"}]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
 
 [project.scripts]
 monkey-digest-clinical = "monkey_digest_clinical.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["monkey_digest_clinical*"]
+
+[tool.setuptools.package-data]
+monkey_digest_clinical = ["web/*.html"]

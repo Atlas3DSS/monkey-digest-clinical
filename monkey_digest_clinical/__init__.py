@@ -6,7 +6,12 @@ clinical or workers'-compensation workbench with zero lock-in and zero cloud
 egress. NOT medical or legal advice; clinician retains 100% clinical authority.
 """
 
-from .digest import DISCLAIMER, IntegrationAdapter, count_words_all_three, render_seat_digest
+from .digest import (
+    DISCLAIMER,
+    IntegrationAdapter,
+    count_words_all_three,
+    render_seat_digest,
+)
 from .fixtures import get_synthetic_case, synthetic_cases
 from .ledger import (
     ALLOWED_ACTOR_ROLES,
